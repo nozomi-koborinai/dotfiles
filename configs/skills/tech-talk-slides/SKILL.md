@@ -70,6 +70,7 @@ Before: 「ツールが増えて、インターフェース設計が重要にな
 - Show end-to-end flows and core architectural relationships as diagrams rather than rows of text cards. Show external recognition, such as a blog mention, as a cropped screenshot with the relevant line highlighted rather than a plain text quote.
 - Match diagram geometry to the mental model. Place a public boundary outside and internal implementation inside, never the reverse. Keep illustrations and text visually balanced.
 - Cut decorative footnotes, dates, or bottom highlight bars that do not support the slide's point or only restate the cards above.
+- Don't add a word to a kicker, heading, or label unless it changes what the line says.
 - Crop screenshots to the content. Capture in dark mode for dark slides, and cut logged-out banners, sign-in prompts, cookie bars, and browser chrome.
 - Write third-party product and provider names as plain text by default, especially in lists. Use a third-party logo only when it adds clear value and you have verified that its brand guidelines allow the use with unchanged colors and proportions.
 
