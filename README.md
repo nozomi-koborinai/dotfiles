@@ -56,6 +56,7 @@ and tool integrations remain explicit:
 |-------|---------|
 | [`eli5`](./configs/skills/eli5/SKILL.md) | Build visual explanations for unfamiliar concepts |
 | [`readable-gcp-architecture-diagram`](./configs/skills/readable-gcp-architecture-diagram/SKILL.md) | Create customer-facing GCP architecture diagrams with draw.io |
+| [`tech-talk-slides`](./configs/skills/tech-talk-slides/SKILL.md) | Write and polish tech-talk slides and speaker notes |
 | [`typesafe-ai`](./configs/skills/typesafe-ai/SKILL.md) | Build with TypeSafe System One judgments and primitives |
 | [`vde-layout`](./configs/skills/vde-layout/SKILL.md) | Manage and modify workspace layout presets |
 
