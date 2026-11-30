@@ -4,6 +4,9 @@
 local leader = hs.hotkey.modal.new()
 local timeout = hs.timer.delayed.new(1.5, function() leader:exit() end)
 
+-- Grok Build (fka Cursor) keeps the same bundle ID under both app names
+local CURSOR_BUNDLE_ID = "com.todesktop.230313mzl4w4u92"
+
 hs.hotkey.bind("ctrl", "a", function() leader:enter() end)
 
 leader:entered(function()
@@ -90,8 +93,8 @@ leader:bind("", "b", function() toggleApp("Google Chrome") end)
 -- q: Terminal (WezTerm)
 leader:bind("", "q", function() toggleApp("WezTerm") end)
 
--- s: Cursor
-leader:bind("", "s", function() toggleApp("Cursor") end)
+-- s: Grok Build (fka Cursor)
+leader:bind("", "s", function() toggleApp("Cursor", CURSOR_BUNDLE_ID) end)
 
 -- e: Ableton Live
 leader:bind("", "e", function() toggleApp("Live", "com.ableton.live") end)
@@ -147,7 +150,7 @@ leader:bind("", "3", function() splitWindows(3 / 4) end)
 leader:bind("", "escape", function() leader:exit() end)
 
 ----------------------------------------------------
--- Cursor split: Cursor.app on the left 65%, WezTerm on the right 35%.
+-- Cursor split: Grok Build (fka Cursor) on the left 65%, WezTerm on the right 35%.
 -- bin/nzm-cursor-split reaches this through hammerspoon://cursor-split-start
 ----------------------------------------------------
 
@@ -159,7 +162,7 @@ end
 
 local function getCursorWindowIds()
   local ids = {}
-  local app = hs.application.get("Cursor")
+  local app = hs.application.get(CURSOR_BUNDLE_ID)
   if app then
     for _, win in ipairs(app:allWindows()) do
       ids[win:id()] = true
@@ -169,7 +172,7 @@ local function getCursorWindowIds()
 end
 
 local function findNewCursorWindow(existingIds)
-  local app = hs.application.get("Cursor")
+  local app = hs.application.get(CURSOR_BUNDLE_ID)
   if not app then return nil end
   for _, win in ipairs(app:allWindows()) do
     if not existingIds[win:id()] then return win end
@@ -215,7 +218,7 @@ hs.urlevent.bind("cursor-split-start", function()
     elseif attempts >= 25 then
       poller:stop()
       -- Fall back to whatever main window Cursor already had
-      local app = hs.application.get("Cursor")
+      local app = hs.application.get(CURSOR_BUNDLE_ID)
       if app and app:mainWindow() then
         app:mainWindow():setFrame(leftFrame)
         wt:focus()
