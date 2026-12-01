@@ -209,14 +209,6 @@ fi
 mkdir -p ~/.cursor/rules
 link_file "$CONFIGS_DIR/cursor/rules/pstack-models.mdc" ~/.cursor/rules/pstack-models.mdc
 
-# claude code mcp servers
-if command -v claude &> /dev/null; then
-  while IFS= read -r name; do
-    config=$(jq -c ".mcpServers[\"$name\"]" "$CONFIGS_DIR/claude/mcp.json")
-    claude mcp add-json "$name" "$config" -s user 2>/dev/null || true
-  done < <(jq -r '.mcpServers | keys[]' "$CONFIGS_DIR/claude/mcp.json")
-fi
-
 # claude code settings (merge permissions into existing settings)
 CLAUDE_SETTINGS="$HOME/.claude/settings.json"
 CLAUDE_BASE="$CONFIGS_DIR/claude/settings-base.json"

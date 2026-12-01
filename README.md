@@ -37,8 +37,6 @@ and tool integrations remain explicit:
   both `~/.claude/skills/` and `~/.cursor/skills/`.
 - Claude Code plugins, hooks, permissions, and marketplaces are declared in
   [`configs/claude/settings-base.json`](./configs/claude/settings-base.json).
-- MCP servers for Claude Code are configured in
-  [`configs/claude/mcp.json`](./configs/claude/mcp.json).
 - Cursor always-applied rules under
   [`configs/cursor/rules/`](./configs/cursor/rules/) (currently pstack model
   budget from [`setup-pstack`](https://github.com/cursor/plugins/tree/main/pstack))
