@@ -198,20 +198,16 @@ for skill_dir in "$CONFIGS_DIR"/skills/*/; do
   link_file "$skill_dir" ~/.cursor/skills/"$skill_name"
 done
 
-# cursor mcp
-link_file "$CONFIGS_DIR/cursor/mcp.json" ~/.cursor/mcp.json
+# cursor mcp: configs/cursor/mcp.json was removed, so drop the old symlink to it
+if [ -L ~/.cursor/mcp.json ]; then
+  case "$(readlink ~/.cursor/mcp.json)" in
+    */configs/cursor/mcp.json) rm -f ~/.cursor/mcp.json ;;
+  esac
+fi
 
 # cursor rules (pstack model budget / per-role models)
 mkdir -p ~/.cursor/rules
 link_file "$CONFIGS_DIR/cursor/rules/pstack-models.mdc" ~/.cursor/rules/pstack-models.mdc
-
-# claude code mcp servers
-if command -v claude &> /dev/null; then
-  while IFS= read -r name; do
-    config=$(jq -c ".mcpServers[\"$name\"]" "$CONFIGS_DIR/claude/mcp.json")
-    claude mcp add-json "$name" "$config" -s user 2>/dev/null || true
-  done < <(jq -r '.mcpServers | keys[]' "$CONFIGS_DIR/claude/mcp.json")
-fi
 
 # claude code settings (merge permissions into existing settings)
 CLAUDE_SETTINGS="$HOME/.claude/settings.json"
