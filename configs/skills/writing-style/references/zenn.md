@@ -20,6 +20,10 @@ published_at: "2026-12-06 00:00"
 - To schedule publishing, set `published: true` and a future `published_at` in JST, as `YYYY-MM-DD` or `YYYY-MM-DD hh:mm`. Zenn accepts `published_at` only once, so confirm the date and time with the user before the push.
 - Keep a draft at `published: false` without `published_at`.
 
+## Line breaks
+
+Zenn renders a single newline as a line break and a blank line as a new paragraph. Keep one topic in one paragraph, and put a blank line where the topic changes. Don't break after every 「。」.
+
 ## Notation
 
 - Collapse peripheral code and off-topic steps with `:::details <title>`. Make the title say what is inside, such as 「server/Dockerfile 全文（コピー用）」. When the block contains another block such as `:::message`, add a colon to the outer fence: `::::details` … `::::`.
