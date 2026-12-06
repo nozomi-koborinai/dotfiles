@@ -55,6 +55,7 @@ and tool integrations remain explicit:
 | [`readable-gcp-architecture-diagram`](./configs/skills/readable-gcp-architecture-diagram/SKILL.md) | Create customer-facing GCP architecture diagrams with draw.io |
 | [`tech-talk-slides`](./configs/skills/tech-talk-slides/SKILL.md) | Write and polish tech-talk slides and speaker notes |
 | [`vde-layout`](./configs/skills/vde-layout/SKILL.md) | Manage and modify workspace layout presets |
+| [`writing-style`](./configs/skills/writing-style/SKILL.md) | Write and polish published articles, blog posts, and docs |
 
 The complete Claude Code plugin list lives in
 [`settings-base.json`](./configs/claude/settings-base.json), keeping the README
