@@ -1,8 +1,10 @@
 import { parse as parseToml } from "@std/toml";
-import { parseAll as parseYaml } from "@std/yaml";
+import { parse as parseYamlDocument, parseAll as parseYaml } from "@std/yaml";
 
 const ROOT = new URL("../", import.meta.url);
 const MARKDOWN_LINK = /!?\[[^\]]*]\(([^)]+)\)/g;
+const SKILL_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const YAML_FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 const STRUCTURED_LOADERS: Record<string, (text: string) => unknown> = {
   ".json": JSON.parse,
   ".toml": parseToml,
@@ -124,9 +126,94 @@ async function validateAgentInstructions(errors: string[]): Promise<void> {
   }
 }
 
+async function validateSkills(errors: string[]): Promise<number> {
+  const skillsDir = new URL("configs/skills/", ROOT);
+  if (!(await exists(skillsDir))) return 0;
+
+  const readme = new URL("README.md", ROOT);
+  const readmeTargets = new Set<string>();
+  if (await exists(readme)) {
+    const readmeText = await Deno.readTextFile(readme);
+    for (const match of readmeText.matchAll(MARKDOWN_LINK)) {
+      const target = localLinkUrl(readme, match[1]);
+      if (target) readmeTargets.add(target.pathname);
+    }
+  }
+
+  let checked = 0;
+  for await (const entry of Deno.readDir(skillsDir)) {
+    if (!entry.isDirectory) {
+      errors.push(
+        `configs/skills/${entry.name}: move shared skills into configs/skills/<skill-name>/SKILL.md`,
+      );
+      continue;
+    }
+
+    checked += 1;
+    const skillPath = `configs/skills/${entry.name}/SKILL.md`;
+    const skillUrl = new URL(
+      `${encodeURIComponent(entry.name)}/SKILL.md`,
+      skillsDir,
+    );
+
+    if (!SKILL_NAME.test(entry.name)) {
+      errors.push(
+        `configs/skills/${entry.name}: skill directory must use lowercase hyphenated names (a-z, 0-9, '-')`,
+      );
+    }
+
+    if (!(await exists(skillUrl))) {
+      errors.push(`configs/skills/${entry.name}: missing SKILL.md`);
+      continue;
+    }
+
+    const text = await Deno.readTextFile(skillUrl);
+    const frontmatterMatch = text.match(YAML_FRONTMATTER);
+    if (!frontmatterMatch) {
+      errors.push(
+        `${skillPath}: missing YAML frontmatter with name and description`,
+      );
+    } else {
+      try {
+        const parsed = parseYamlDocument(frontmatterMatch[1]);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          errors.push(`${skillPath}: YAML frontmatter must be a mapping`);
+        } else {
+          const { name, description } = parsed as Record<string, unknown>;
+          if (name !== entry.name) {
+            errors.push(
+              `${skillPath}: frontmatter name ${
+                JSON.stringify(name)
+              } must match directory ${JSON.stringify(entry.name)}`,
+            );
+          }
+          if (typeof description !== "string" || description.trim() === "") {
+            errors.push(
+              `${skillPath}: frontmatter description must be a non-empty string`,
+            );
+          }
+        }
+      } catch (error) {
+        errors.push(
+          `${skillPath}: invalid YAML frontmatter: ${errorMessage(error)}`,
+        );
+      }
+    }
+
+    if (!readmeTargets.has(skillUrl.pathname)) {
+      errors.push(
+        `README.md: missing link to ${skillPath} in Shared Skills`,
+      );
+    }
+  }
+
+  return checked;
+}
+
 async function main(): Promise<void> {
   const errors: string[] = [];
   const structured = await validateStructuredFiles(errors);
+  const skills = await validateSkills(errors);
   const links = await validateMarkdownLinks(errors);
   await validateAgentInstructions(errors);
 
@@ -137,7 +224,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `Validated ${structured} structured files and ${links} local links.`,
+    `Validated ${structured} structured files, ${skills} skills, and ${links} local links.`,
   );
 }
 
