@@ -55,7 +55,8 @@ Run checks relevant to the files changed:
 
 ```bash
 git diff --check
-bash -n setup.sh lib.sh bin/dotfiles bin/nzm-cursor-split bin/nzm-zeno-server
+(for f in setup.sh lib.sh bin/*; do bash -n "$f" || exit 1; done)
+shellcheck setup.sh lib.sh bin/*
 stylua --check configs/
 deno task validate
 ```
