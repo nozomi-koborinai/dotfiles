@@ -28,6 +28,21 @@ const UPPERCASE_ALLOWED_NAMES = new Set([
 ]);
 const MACOS_HOME_PATH =
   /(?:^|[\s"'=:(])(\/Users\/(?!Shared(?:\/|[\s"'`):;]|$))[A-Za-z0-9._-]+(?:\/|(?=[\s"'`):;]|$)))/;
+const MODIFIER_ALIASES: Record<string, string> = {
+  ctrl: "ctrl",
+  control: "ctrl",
+  cmd: "cmd",
+  command: "cmd",
+  super: "cmd",
+  alt: "alt",
+  opt: "alt",
+  option: "alt",
+  shift: "shift",
+};
+const KEY_ALIASES: Record<string, string> = {
+  esc: "escape",
+  enter: "return",
+};
 const STRUCTURED_LOADERS: Record<string, (text: string) => unknown> = {
   ".json": JSON.parse,
   ".toml": parseToml,
@@ -96,14 +111,17 @@ function localLinkUrl(markdown: URL, rawTarget: string): URL | undefined {
   return url.protocol === "file:" ? url : undefined;
 }
 
-async function exists(url: URL): Promise<boolean> {
+async function statOrUndefined(url: URL): Promise<Deno.FileInfo | undefined> {
   try {
-    await Deno.stat(url);
-    return true;
+    return await Deno.stat(url);
   } catch (error) {
-    if (error instanceof Deno.errors.NotFound) return false;
+    if (error instanceof Deno.errors.NotFound) return undefined;
     throw error;
   }
+}
+
+async function exists(url: URL): Promise<boolean> {
+  return (await statOrUndefined(url)) !== undefined;
 }
 
 async function validateMarkdownLinks(errors: string[]): Promise<number> {
@@ -308,11 +326,312 @@ async function validateRepositoryHygiene(errors: string[]): Promise<number> {
   return checked;
 }
 
+async function validateReadmePaths(errors: string[]): Promise<number> {
+  const readme = new URL("README.md", ROOT);
+  if (!(await exists(readme))) return 0;
+
+  const topLevelDirs = new Set<string>();
+  for await (const entry of Deno.readDir(ROOT)) {
+    if (entry.name !== ".git" && entry.isDirectory) {
+      topLevelDirs.add(entry.name);
+    }
+  }
+
+  const lines = (await Deno.readTextFile(readme)).split(/\r?\n/);
+  let checked = 0;
+  let inFence = false;
+  let inTree = false;
+  const treeStack: string[] = [];
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const lineNumber = i + 1;
+
+    if (/^```/.test(line.trim())) {
+      inFence = !inFence;
+      inTree = false;
+      treeStack.length = 0;
+      continue;
+    }
+
+    if (inFence) {
+      if (line.trim() === ".") {
+        inTree = true;
+        treeStack.length = 0;
+        continue;
+      }
+      if (!inTree) continue;
+
+      const treeMatch = line.match(/^([│ ]*)(├── |└── )([^\s#]+)/);
+      if (!treeMatch) continue;
+
+      const depth = Math.floor(treeMatch[1].length / 4);
+      const raw = treeMatch[3];
+      const expectsDir = raw.endsWith("/");
+      const segment = expectsDir ? raw.slice(0, -1) : raw;
+      treeStack.length = depth;
+      treeStack.push(segment);
+
+      const rel = treeStack.join("/");
+      if (rel.includes("..")) continue;
+
+      checked += 1;
+      const info = await statOrUndefined(new URL(rel, ROOT));
+      if (!info) {
+        errors.push(
+          `README.md:${lineNumber}: repository structure entry ${
+            JSON.stringify(rel + (expectsDir ? "/" : ""))
+          } does not exist`,
+        );
+      } else if (expectsDir && !info.isDirectory) {
+        errors.push(
+          `README.md:${lineNumber}: repository structure entry ${
+            JSON.stringify(`${rel}/`)
+          } is not a directory`,
+        );
+      }
+      continue;
+    }
+
+    const prose = line
+      .replace(/https?:\/\/[^\s)>]+/g, " ")
+      .replace(/]\([^)]*\)/g, "]");
+
+    for (
+      const match of prose.matchAll(
+        /(?:^|[\s(\[`'"|])((?:\.\/)?[^\s`'"()[\]|]+)/g,
+      )
+    ) {
+      const raw = match[1].replace(/[.,;:!?]+$/, "");
+      if (
+        !raw ||
+        raw.includes("<") ||
+        raw.includes(">") ||
+        raw.includes("*") ||
+        raw.includes("..")
+      ) {
+        continue;
+      }
+
+      const explicitRelative = raw.startsWith("./");
+      const normalized = explicitRelative ? raw.slice(2) : raw;
+      const firstSegment = normalized.split("/", 1)[0];
+      if (
+        !explicitRelative &&
+        (!normalized.includes("/") || !topLevelDirs.has(firstSegment))
+      ) {
+        continue;
+      }
+
+      const expectsDir = normalized.endsWith("/");
+      const rel = expectsDir ? normalized.slice(0, -1) : normalized;
+      if (!rel) continue;
+
+      checked += 1;
+      const info = await statOrUndefined(new URL(rel, ROOT));
+      if (!info) {
+        errors.push(
+          `README.md:${lineNumber}: referenced path ${
+            JSON.stringify(raw)
+          } does not exist`,
+        );
+      } else if (expectsDir && !info.isDirectory) {
+        errors.push(
+          `README.md:${lineNumber}: referenced directory ${
+            JSON.stringify(raw)
+          } is not a directory`,
+        );
+      }
+    }
+  }
+
+  return checked;
+}
+
+function normalizeBinding(mods: string[], key: string): string {
+  const normalizedMods = mods
+    .map((m) => m.trim().toLowerCase())
+    .filter((m) => m !== "")
+    .map((m) => MODIFIER_ALIASES[m] ?? m)
+    .sort();
+  const rawKey = key.trim().toLowerCase();
+  const normalizedKey = KEY_ALIASES[rawKey] ?? rawKey;
+  return [...normalizedMods, normalizedKey].join("+");
+}
+
+function normalizeChord(chord: string): string {
+  const parts = chord.split("+").map((part) => part.trim()).filter(Boolean);
+  const key = parts.pop() ?? "";
+  return normalizeBinding(parts, key);
+}
+
+function parseLuaMods(raw: string): string[] {
+  return Array.from(raw.matchAll(/["']([^"']*)["']/g), (m) => m[1]);
+}
+
+function parseLuaTables(code: string): Map<string, string[]> {
+  const tables = new Map<string, string[]>();
+  const tablePattern =
+    /\blocal\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\{([\s\S]*?)\}/g;
+  for (const match of code.matchAll(tablePattern)) {
+    const keys: string[] = [];
+    for (const entry of match[2].matchAll(/^\s*([A-Za-z0-9_]+)\s*=/gm)) {
+      keys.push(entry[1]);
+    }
+    if (keys.length > 0) {
+      tables.set(match[1], keys);
+    }
+  }
+  return tables;
+}
+
+async function validateHammerspoonKeybindings(
+  errors: string[],
+): Promise<number> {
+  const readme = new URL("README.md", ROOT);
+  const config = new URL("configs/hammerspoon/init.lua", ROOT);
+  if (!(await exists(readme)) || !(await exists(config))) return 0;
+
+  const luaText = await Deno.readTextFile(config);
+  const code = luaText
+    .split(/\r?\n/)
+    .map((line) => line.replace(/--.*$/, ""))
+    .join("\n");
+
+  const leaderMatch = code.match(
+    /\bhs\.hotkey\.bind\(\s*(\{[^}]*\}|["'][^"']*["'])\s*,\s*["']([^"']+)["']\s*,\s*function\s*\(\s*\)\s*leader:enter\(\)/,
+  );
+  const configuredLeader = leaderMatch
+    ? normalizeBinding(parseLuaMods(leaderMatch[1]), leaderMatch[2])
+    : undefined;
+
+  const tables = parseLuaTables(code);
+  const configured = new Set<string>();
+  let activeLoopVar: string | undefined;
+  let activeLoopKeys: string[] | undefined;
+
+  for (const line of code.split("\n")) {
+    const loopMatch = line.match(
+      /\bfor\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s*,\s*[A-Za-z_][A-Za-z0-9_]*)?\s+in\s+pairs\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)\s+do\b/,
+    );
+    if (loopMatch) {
+      activeLoopVar = loopMatch[1];
+      activeLoopKeys = tables.get(loopMatch[2]);
+    }
+
+    const bindMatch = line.match(
+      /\bleader:bind\(\s*(\{[^}]*\}|["'][^"']*["'])\s*,\s*(["']([^"']+)["']|([A-Za-z_][A-Za-z0-9_]*))\s*,/,
+    );
+    if (!bindMatch) continue;
+
+    const mods = parseLuaMods(bindMatch[1]);
+    if (bindMatch[3] !== undefined) {
+      configured.add(normalizeBinding(mods, bindMatch[3]));
+    } else if (
+      bindMatch[4] !== undefined &&
+      bindMatch[4] === activeLoopVar &&
+      activeLoopKeys
+    ) {
+      for (const k of activeLoopKeys) {
+        configured.add(normalizeBinding(mods, k));
+      }
+    } else {
+      errors.push(
+        `configs/hammerspoon/init.lua: unable to resolve dynamic leader:bind key ${
+          JSON.stringify(bindMatch[2])
+        }`,
+      );
+    }
+  }
+
+  const readmeText = await Deno.readTextFile(readme);
+  const detailsMatch = readmeText.match(
+    /<details>\s*<summary><strong>Hammerspoon<\/strong>[\s\S]*?<\/details>/,
+  );
+  if (!detailsMatch) {
+    errors.push("README.md: missing Hammerspoon keybindings section");
+    return 0;
+  }
+
+  const section = detailsMatch[0];
+  const summaryLeaderMatch = section.match(
+    /<summary>[\s\S]*?<code>([^<]+)<\/code>[\s\S]*?<\/summary>/,
+  );
+  const documentedLeader = summaryLeaderMatch
+    ? normalizeChord(summaryLeaderMatch[1])
+    : undefined;
+  if (configuredLeader && documentedLeader !== configuredLeader) {
+    errors.push(
+      `README.md: documented Hammerspoon leader ${
+        JSON.stringify(documentedLeader ?? "")
+      } does not match ${
+        JSON.stringify(configuredLeader)
+      } in configs/hammerspoon/init.lua`,
+    );
+  }
+
+  const documented = new Set<string>();
+  for (const row of section.matchAll(/^\|\s*`([^`]+)`\s*\|/gm)) {
+    const cell = row[1].trim();
+    const parts = cell.split(/\s*(?:→|->)\s*/);
+    if (parts.length !== 2) {
+      errors.push(
+        `README.md: unexpected Hammerspoon keybinding format ${
+          JSON.stringify(cell)
+        }`,
+      );
+      continue;
+    }
+
+    const rowLeader = normalizeChord(parts[0]);
+    if (configuredLeader && rowLeader !== configuredLeader) {
+      errors.push(
+        `README.md: Hammerspoon keybinding ${
+          JSON.stringify(cell)
+        } uses leader ${JSON.stringify(rowLeader)} instead of ${
+          JSON.stringify(configuredLeader)
+        }`,
+      );
+    }
+
+    const actionTokens = parts[1].split("+");
+    const keysPart = actionTokens.pop() ?? "";
+    for (const key of keysPart.split("/")) {
+      if (key.trim() === "") continue;
+      documented.add(normalizeBinding(actionTokens, key));
+    }
+  }
+
+  for (const binding of documented) {
+    if (!configured.has(binding)) {
+      errors.push(
+        `README.md: documented Hammerspoon binding ${
+          JSON.stringify(binding)
+        } is not bound in configs/hammerspoon/init.lua`,
+      );
+    }
+  }
+
+  for (const binding of configured) {
+    if (!documented.has(binding)) {
+      errors.push(
+        `README.md: Hammerspoon binding ${
+          JSON.stringify(binding)
+        } in configs/hammerspoon/init.lua is not documented in README.md`,
+      );
+    }
+  }
+
+  return configured.size;
+}
+
 async function main(): Promise<void> {
   const errors: string[] = [];
   const structured = await validateStructuredFiles(errors);
   const skills = await validateSkills(errors);
   const links = await validateMarkdownLinks(errors);
+  const readmePaths = await validateReadmePaths(errors);
+  const hammerspoonBindings = await validateHammerspoonKeybindings(errors);
   const files = await validateRepositoryHygiene(errors);
   await validateAgentInstructions(errors);
 
@@ -323,7 +642,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `Validated ${structured} structured files, ${skills} skills, ${links} local links, and ${files} repository files.`,
+    `Validated ${structured} structured files, ${skills} skills, ${links} local links, ${readmePaths} README paths, ${hammerspoonBindings} Hammerspoon bindings, and ${files} repository files.`,
   );
 }
 
