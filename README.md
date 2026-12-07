@@ -16,7 +16,7 @@ declarative workspace layouts, and package management in one repository.
 | Editor | [Neovim](https://neovim.io/) | Terminal-first editing |
 | Workspace | [vde-layout](https://www.npmjs.com/package/vde-layout), [Hammerspoon](https://www.hammerspoon.org/) | Reproducible pane layouts and macOS window management |
 | Browser | [Vimium](https://vimium.github.io/) | Chrome keyboard navigation; options live in [`configs/vimium/`](./configs/vimium/) and are pasted into the extension (cannot be symlinked) |
-| Keyboard | [Conductor Monokey](https://plotoftheprototype.com/products/monokey) | Split keyboard layout; export lives in [`configs/conductor-monokey/`](./configs/conductor-monokey/) and is imported via the configurator |
+| Keyboard | [Conductor Monokey](https://plotoftheprototype.com/products/monokey), [Karabiner-Elements](https://karabiner-elements.pqrs.org/) | Split keyboard layout (export lives in [`configs/conductor-monokey/`](./configs/conductor-monokey/) and is imported via the configurator) and built-in keyboard management |
 | Runtimes | [mise](https://mise.jdx.dev/), [uv](https://docs.astral.sh/uv/), [Go](https://go.dev/), [Rust](https://www.rust-lang.org/), [Dart](https://dart.dev/), [FVM](https://fvm.app/) | Language runtimes and SDKs |
 | Containers | [Colima](https://github.com/abiosoft/colima), [Docker](https://www.docker.com/) | Local container runtime and CLI |
 | Processes | [process-compose](https://github.com/F1bonacc1/process-compose) | Local multi-process orchestration |
@@ -134,7 +134,7 @@ Open the WezTerm Command Palette with `Cmd+P`:
 |--------|--------|
 | **nzm: Dev** | Neovim + Claude Code + two terminals |
 | **nzm: Dev (Cursor)** | Cursor on the left; Claude Code + two terminals on the right |
-| **nzm: Workspace** | The Dev layout rooted at `~/dotfiles` |
+| **nzm: Workspace** | Neovim + Claude Code + one terminal, rooted at `~/dotfiles` |
 | **nzm: Workspace (Cursor)** | The Cursor layout rooted at `~/dotfiles` |
 
 The presets are declared in
@@ -194,9 +194,10 @@ The presets are declared in
 | `Ctrl+A → 1/2/3` | Split the two frontmost windows at 1:1, 2:1, or 3:1 |
 | `Ctrl+A → B` | Toggle Google Chrome |
 | `Ctrl+A → Q` | Toggle WezTerm |
-| `Ctrl+A → S` | Toggle Cursor |
+| `Ctrl+A → S` | Toggle Grok Build (fka Cursor) |
 | `Ctrl+A → E` | Toggle Ableton Live |
 | `Ctrl+A → G` | Toggle Grok Bot |
+| `Ctrl+A → N` | Toggle Notion |
 | `Ctrl+A → Esc` | Cancel |
 
 </details>
@@ -214,20 +215,23 @@ The presets are declared in
 ├── README.md             # Human-facing setup and usage guide
 ├── setup.sh              # Initial setup and configuration linking
 ├── lib.sh                # Shared setup and maintenance helpers
+├── stylua.toml           # Lua formatting configuration
 ├── scripts/
-│   └── validate.ts       # Structured config and local-link checks
+│   └── validate.ts       # Static config, hygiene, and README consistency checks
 ├── bin/
 │   ├── dotfiles          # sync / update / prune command
 │   ├── nzm-cursor-split  # Cursor + WezTerm split launcher
 │   └── nzm-zeno-server   # Zeno socket server isolated from project Deno configs
 └── configs/
-    ├── claude/           # Claude Code MCP and base settings
+    ├── claude/           # Claude Code base settings
     ├── colima/           # Colima VM configuration
     ├── conductor-monokey/# Conductor Monokey keyboard layout export
-    ├── cursor/           # Cursor MCP + always-applied rules (pstack models)
+    ├── cursor/           # Cursor always-applied rules (pstack models)
     ├── docker/           # Docker CLI configuration
     ├── gh/               # GitHub CLI
     ├── hammerspoon/      # macOS window management
+    ├── karabiner/        # Karabiner-Elements keyboard configuration
+    ├── lazygit/          # Lazygit configuration
     ├── mise/             # Node.js and global npm CLIs (~/.config/mise/config.toml)
     ├── nvim/             # Neovim configuration and plugin lockfile
     ├── skills/           # Shared Claude Code and Cursor skills
