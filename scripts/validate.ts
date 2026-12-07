@@ -5,6 +5,29 @@ const ROOT = new URL("../", import.meta.url);
 const MARKDOWN_LINK = /!?\[[^\]]*]\(([^)]+)\)/g;
 const SKILL_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const YAML_FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
+const FORBIDDEN_IMAGE_EXTENSIONS = new Set([
+  ".avif",
+  ".bmp",
+  ".gif",
+  ".ico",
+  ".jpeg",
+  ".jpg",
+  ".png",
+  ".tif",
+  ".tiff",
+  ".webp",
+]);
+const FORBIDDEN_EXPORT_EXTENSIONS = new Set([".rayconfig"]);
+const UPPERCASE_ALLOWED_NAMES = new Set([
+  "AGENTS.md",
+  "Brewfile",
+  "CLAUDE.md",
+  "LICENSE",
+  "README.md",
+  "SKILL.md",
+]);
+const MACOS_HOME_PATH =
+  /(?:^|[\s"'=:(])(\/Users\/(?!Shared(?:\/|[\s"'`):;]|$))[A-Za-z0-9._-]+(?:\/|(?=[\s"'`):;]|$)))/;
 const STRUCTURED_LOADERS: Record<string, (text: string) => unknown> = {
   ".json": JSON.parse,
   ".toml": parseToml,
@@ -210,11 +233,87 @@ async function validateSkills(errors: string[]): Promise<number> {
   return checked;
 }
 
+function isShellScript(rel: string): boolean {
+  return rel === "setup.sh" || rel === "lib.sh" || rel === "configs/zshrc" ||
+    rel.startsWith("bin/");
+}
+
+function isNpmGlobalInstall(line: string): boolean {
+  const code = line.replace(/#.*$/, "");
+  return /\bnpm["']?\s+/.test(code) &&
+    /\s(?:install|i)(?:\s|$)/.test(code) &&
+    /\s(?:-g|--global)(?:\s|$)/.test(code);
+}
+
+async function validateRepositoryHygiene(errors: string[]): Promise<number> {
+  let checked = 0;
+
+  for await (const file of repositoryFiles()) {
+    checked += 1;
+    const rel = relativePath(file);
+    const ext = extension(file);
+
+    const segments = rel.split("/");
+    for (let i = 0; i < segments.length; i += 1) {
+      const segment = segments[i];
+      const isAllowedLeaf = i === segments.length - 1 &&
+        UPPERCASE_ALLOWED_NAMES.has(segment);
+      if (segment !== segment.toLowerCase() && !isAllowedLeaf) {
+        errors.push(
+          `${rel}: use lowercase file and directory names (rename ${
+            JSON.stringify(segment)
+          } to ${JSON.stringify(segment.toLowerCase())})`,
+        );
+      }
+    }
+
+    if (FORBIDDEN_IMAGE_EXTENSIONS.has(ext)) {
+      errors.push(
+        `${rel}: do not commit image binaries; host README images with a GitHub user-attachments URL`,
+      );
+      continue;
+    }
+
+    if (FORBIDDEN_EXPORT_EXTENSIONS.has(ext)) {
+      errors.push(
+        `${rel}: do not commit encrypted exports; keep them outside the repository`,
+      );
+      continue;
+    }
+
+    const text = await Deno.readTextFile(file);
+    const homeMatch = text.match(MACOS_HOME_PATH);
+    if (homeMatch) {
+      errors.push(
+        `${rel}: avoid hardcoded user home path ${
+          JSON.stringify(homeMatch[1])
+        }; use $HOME instead`,
+      );
+    }
+
+    if (isShellScript(rel)) {
+      const lines = text.split(/\r?\n/);
+      for (let i = 0; i < lines.length; i += 1) {
+        if (isNpmGlobalInstall(lines[i])) {
+          errors.push(
+            `${rel}:${
+              i + 1
+            }: do not use 'npm install -g'; declare global npm CLIs as an npm: tool in configs/mise/config.toml`,
+          );
+        }
+      }
+    }
+  }
+
+  return checked;
+}
+
 async function main(): Promise<void> {
   const errors: string[] = [];
   const structured = await validateStructuredFiles(errors);
   const skills = await validateSkills(errors);
   const links = await validateMarkdownLinks(errors);
+  const files = await validateRepositoryHygiene(errors);
   await validateAgentInstructions(errors);
 
   if (errors.length > 0) {
@@ -224,7 +323,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `Validated ${structured} structured files, ${skills} skills, and ${links} local links.`,
+    `Validated ${structured} structured files, ${skills} skills, ${links} local links, and ${files} repository files.`,
   );
 }
 
