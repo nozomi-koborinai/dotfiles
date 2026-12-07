@@ -49,6 +49,8 @@ lists into this file.
 |------|-------------|
 | Valid JSON, YAML, and TOML | `scripts/validate.ts` |
 | Local Markdown links exist | `scripts/validate.ts` |
+| README repo path and tree references exist | `scripts/validate.ts` |
+| README Hammerspoon keybindings match `configs/hammerspoon/init.lua` | `scripts/validate.ts` |
 | Shared skill layout, frontmatter, and README link | `scripts/validate.ts` |
 | `AGENTS.md` size and `CLAUDE.md` adapter | `scripts/validate.ts` |
 | Lowercase file and directory names (except tool conventions) | `scripts/validate.ts` |
