@@ -69,6 +69,7 @@ git diff --check
 (for f in setup.sh lib.sh bin/*; do bash -n "$f" || exit 1; done)
 shellcheck setup.sh lib.sh bin/*
 stylua --check configs/
+deno task test
 deno task validate
 ```
 

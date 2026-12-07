@@ -1,5 +1,6 @@
 {
   "tasks": {
+    "test": "deno test --frozen scripts/validate_test.ts",
     "validate": "deno run --allow-read --frozen scripts/validate.ts"
   },
   "imports": {
