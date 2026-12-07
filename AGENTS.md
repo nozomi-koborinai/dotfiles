@@ -29,9 +29,8 @@ lists into this file.
   `dotfiles prune`. Prune lists the removals and asks unless `--yes` was
   passed. A non-TTY run without `--yes` removes nothing.
 - Put shell logic shared by `setup.sh` and `bin/dotfiles` in `lib.sh`.
-- Declare Node.js and global npm CLIs in `configs/mise/config.toml`.
-  Declare an npm package as an `npm:` tool. Do not add `npm install -g`.
-  A Node switch hides a command installed that way.
+- Declare Node.js and global npm CLIs as `npm:` tools in
+  `configs/mise/config.toml` so switching Node versions does not hide commands.
 - When adding a managed config, add its source under `configs/`, deploy it from
   `setup.sh`, and update the README when users need to know about it.
 - Keep shared Agent Skills under `configs/skills/<skill-name>/SKILL.md`; setup
@@ -42,12 +41,22 @@ lists into this file.
 - Update the README when changing user-visible commands, workspace presets,
   keybindings, core tools, or setup behavior.
 - Do not commit credentials, tokens, company information, private URLs, or
-  machine-local identifiers. Treat encrypted exports as unreviewable and keep
-  them outside the repository.
-- Do not commit image binaries. Host a README image with a GitHub
-  user-attachments URL.
-- Use lowercase file and directory names except where a tool convention
-  requires otherwise, such as `Brewfile`, `AGENTS.md`, or `SKILL.md`.
+  machine-local identifiers.
+
+## Enforced Checks
+
+| Rule | Enforced by |
+|------|-------------|
+| Valid JSON, YAML, and TOML | `scripts/validate.ts` |
+| Local Markdown links exist | `scripts/validate.ts` |
+| Shared skill layout, frontmatter, and README link | `scripts/validate.ts` |
+| `AGENTS.md` size and `CLAUDE.md` adapter | `scripts/validate.ts` |
+| Lowercase file and directory names (except tool conventions) | `scripts/validate.ts` |
+| No committed image binaries or `.rayconfig` exports | `scripts/validate.ts` |
+| No hardcoded `/Users/<name>/` home paths | `scripts/validate.ts` |
+| No `npm install -g` in shell scripts | `scripts/validate.ts` |
+| Lua formatting | `stylua --check configs/` |
+| Shell syntax and linting | `.github/workflows/validate.yml` |
 
 ## Validation
 
@@ -61,8 +70,6 @@ stylua --check configs/
 deno task validate
 ```
 
-- `scripts/validate.ts` parses JSON, YAML, and TOML, checks repository-local
-  Markdown links, and verifies the `AGENTS.md` / `CLAUDE.md` adapter.
 - When changing `Brewfile`, run `brew bundle check --file=Brewfile` on macOS.
 - When changing Neovim or WezTerm configuration, load it with the corresponding
   application when available.
