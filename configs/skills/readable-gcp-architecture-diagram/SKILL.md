@@ -1,5 +1,5 @@
 ---
-name: Readable GCP architecture diagram
+name: readable-gcp-architecture-diagram
 description: >-
   Use when drawing a customer-facing or reviewable Google Cloud architecture
   figure as draw.io + PNG: white-canvas layout, official icons, labeled edges,
