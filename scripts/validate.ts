@@ -27,7 +27,7 @@ const UPPERCASE_ALLOWED_NAMES = new Set([
   "SKILL.md",
 ]);
 const MACOS_HOME_PATH =
-  /(?<=^|[\s"'`=:(,[{\-+%!|&<>]|(?:^|[^A-Za-z0-9_./])[Ff][Ii][Ll][Ee]:\/\/(?:localhost)?|\$\{[^}\s]+(?::?\?|##?)|(?:^|\s)#)(\/Users\/([A-Za-z0-9_](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)(?:\/|(?=[\s"'`):;}\]><,=?!#|&\\]|\.(?!\w)|$)))/g;
+  /(?<=^|[\s"'`=:(,[{!|&<>]|(?:^|[^A-Za-z0-9_./])[Ff][Ii][Ll][Ee]:\/\/(?:localhost)?|\$\{(?:[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]}\s]+\])?|[0-9]+|[*@])(?::?[-=+?]|##?|%%?)|(?:^|\s)#)(\/Users\/([A-Za-z0-9_](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)(?:\/|(?=[\s"'`):;}\]><,=?!#|&\\]|\.(?!\w)|$)))/g;
 const MODIFIER_ALIASES: Record<string, string> = {
   ctrl: "ctrl",
   control: "ctrl",

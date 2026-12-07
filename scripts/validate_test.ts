@@ -16,6 +16,8 @@ Deno.test("findMacosHomePath catches shell parameter expansion forms", () => {
     [`\${var#${home()}}`, home()],
     [`\${var##${home("example", "/")}}`, home("example", "/")],
     [`\${var%${home()}}`, home()],
+    [`\${1:-${home()}}`, home()],
+    [`\${arr[0]#${home()}}`, home()],
   ];
 
   for (const [input, expected] of cases) {
@@ -89,6 +91,9 @@ Deno.test("findMacosHomePath ignores legitimate non-home paths", () => {
     `https://api.example.com/v1${home()}`,
     `https://example.com/#${home()}`,
     `https://example.com/app?${home()}`,
+    `\${URL:-https://example.com/#${home()}}`,
+    `\${URL:-https://example.com/app?${home()}}`,
+    `\${URL:-https://example.com/foo-${home()}}`,
     `api${home()}`,
     `.${home()}`,
     `..${home()}`,
