@@ -217,7 +217,8 @@ The presets are declared in
 ├── lib.sh                # Shared setup and maintenance helpers
 ├── stylua.toml           # Lua formatting configuration
 ├── scripts/
-│   └── validate.ts       # Static config, hygiene, and README consistency checks
+│   ├── validate.ts       # Static config, hygiene, and README consistency checks
+│   └── validate_test.ts  # Unit tests for validation helpers
 ├── bin/
 │   ├── dotfiles          # sync / update / prune command
 │   ├── nzm-cursor-split  # Cursor + WezTerm split launcher

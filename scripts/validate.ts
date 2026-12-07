@@ -27,7 +27,7 @@ const UPPERCASE_ALLOWED_NAMES = new Set([
   "SKILL.md",
 ]);
 const MACOS_HOME_PATH =
-  /(?:^|[\s"'=:(])(\/Users\/(?!Shared(?:\/|[\s"'`):;]|$))[A-Za-z0-9._-]+(?:\/|(?=[\s"'`):;]|$)))/;
+  /(?<=^|[\s"'`=:(,[{\-+%!|&<>]|(?:^|[^A-Za-z0-9_./])[Ff][Ii][Ll][Ee]:\/\/(?:localhost)?|\$\{[^}\s]+(?::?\?|##?)|(?:^|\s)#)(\/Users\/([A-Za-z0-9_](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)(?:\/|(?=[\s"'`):;}\]><,=?!#|&\\]|\.(?!\w)|$)))/g;
 const MODIFIER_ALIASES: Record<string, string> = {
   ctrl: "ctrl",
   control: "ctrl",
@@ -251,6 +251,14 @@ async function validateSkills(errors: string[]): Promise<number> {
   return checked;
 }
 
+export function findMacosHomePath(text: string): string | undefined {
+  for (const match of text.matchAll(MACOS_HOME_PATH)) {
+    if (match[2] === "Shared") continue;
+    return match[1];
+  }
+  return undefined;
+}
+
 function isShellScript(rel: string): boolean {
   return rel === "setup.sh" || rel === "lib.sh" || rel === "configs/zshrc" ||
     rel.startsWith("bin/");
@@ -300,11 +308,11 @@ async function validateRepositoryHygiene(errors: string[]): Promise<number> {
     }
 
     const text = await Deno.readTextFile(file);
-    const homeMatch = text.match(MACOS_HOME_PATH);
-    if (homeMatch) {
+    const homePath = findMacosHomePath(text);
+    if (homePath) {
       errors.push(
         `${rel}: avoid hardcoded user home path ${
-          JSON.stringify(homeMatch[1])
+          JSON.stringify(homePath)
         }; use $HOME instead`,
       );
     }
@@ -646,4 +654,6 @@ async function main(): Promise<void> {
   );
 }
 
-await main();
+if (import.meta.main) {
+  await main();
+}

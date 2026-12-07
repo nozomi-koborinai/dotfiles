@@ -44,8 +44,9 @@ jobs:
 
       - name: Validate configuration and documentation
         run: |
-          deno fmt --check deno.json scripts/validate.ts
-          deno check --frozen scripts/validate.ts
+          deno fmt --check deno.json scripts/
+          deno check --frozen scripts/validate.ts scripts/validate_test.ts
+          deno task test
           deno task validate
 
       - name: Check Lua formatting
