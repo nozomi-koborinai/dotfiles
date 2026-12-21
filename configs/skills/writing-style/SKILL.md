@@ -13,90 +13,93 @@ description: >-
 
 # Writing style
 
-These rules cover prose the user publishes under his own name. Slides follow [`tech-talk-slides`](../tech-talk-slides/SKILL.md) instead.
+このルールは、ユーザー本人の名義で公開する文章に適用する。スライドは [`tech-talk-slides`](../tech-talk-slides/SKILL.md) に従う。
 
-- For sentence-level standards, use the `technical-writing` skill and check the draft with the `unslop` skill if they are installed.
-- From `tech-talk-slides`, apply "Keep facts and opinions apart" and the bullets on metaphor verbs and sweeping claims to articles as well.
+- インストールされていれば、文単位の基準には `technical-writing` スキルを使い、下書きは `unslop` スキルで確認する。
+- `tech-talk-slides` の「事実と意見を分ける」と、比喩動詞・断定表現に関する項目は記事にも適用する。
 
-## Load the rules for the medium and topic
+## 媒体・話題ごとのルールを読み込む
 
-| When | Read |
+| 条件 | 参照先 |
 |---|---|
-| Writing for Zenn | [`references/zenn.md`](references/zenn.md) |
-| Writing about TerraDart | [`references/terradart.md`](references/terradart.md) |
+| Zenn 向けに書くとき | [`references/zenn.md`](references/zenn.md) |
+| TerraDart について書くとき | [`references/terradart.md`](references/terradart.md) |
 
-## Match the author's voice
+## 著者の語り口に合わせる
 
-- Before drafting, read one or two recent posts on [koborin.ai](https://koborin.ai/ja/blog/) and [Zenn](https://zenn.dev/nozomi_cobo). Follow their tone and structure.
-- Keep the conversational touches the author chose, such as opening with 「たとえば、」 or 「（ここでいうクラウドは Google Cloud, AWS, Azure など）」. Propose a change to them; don't rewrite them away.
-- Open with what the piece builds or explains. Don't invent a hook question or a hypothetical scenario.
+- 下書きの前に、[koborin.ai](https://koborin.ai/ja/blog/) と [Zenn](https://zenn.dev/nozomi_cobo) の最近の記事を 1〜2 本読み、そのトーンと構成に合わせる。
+- 著者が選んだ口語的な表現（「たとえば、」で書き出す形や「（ここでいうクラウドは Google Cloud, AWS, Azure など）」のような補足）は残す。変えたい場合は提案にとどめ、勝手に書き換えない。
+- 冒頭は、記事で作るものや説明する内容から直接始める。読者の関心を引くための問いかけや仮想シナリオは作らない。
 
-## Write only what this reader needs
+## 読者に必要なことだけ書く
 
-- Cut explanations the reader has no use for: how to operate the demo app, why a flag avoids an error the reader never sees, a pinned dependency's checksum, settings the reader won't change.
-- Scope a warning to what the reader's own steps create. Leave out general production advice.
-- Describe the environment you actually verified on. Don't add platforms you didn't run, or caveats about what you didn't do when the text already shows what you did.
-- Don't restate in prose or bullets what a directory tree, a code comment, or command output already shows. Don't end with a recap section that repeats the body.
-- Keep peripheral code and off-topic steps out of the main flow. Examples: a Dockerfile, full server or UI source, full config files, and cleanup after the demo. Keep the excerpt that matters inline and collapse the rest where the medium allows it.
-- Point to the official docs for option lists and setups the piece doesn't walk through, instead of reproducing them.
+- 読者の役に立たない説明は削る（デモアプリの操作方法、読者が遭遇しないエラーを避けるフラグの理由、バージョン固定した依存関係のチェックサム、読者が変えない設定など）。
+- 警告は、読者自身の手順で起きうるリスクに限定する。一般的な本番運用の助言は入れない。
+- 実際に検証した環境だけを書く。動かしていないプラットフォームや、本文を見れば明らかな「検証していないこと」の断り書きは足さない。
+- ディレクトリツリー、コードコメント、コマンド出力がすでに示していることを、本文や箇条書きで繰り返さない。本文を繰り返すだけの「まとめ」節で締めない。
+- 周辺コードや本題外の手順を本筋に入れない（例：Dockerfile、サーバーや UI のソースコード全文、設定ファイル全文、デモ後のクリーンアップ）。必要な抜粋だけ本文に残し、媒体が対応していれば残りは折りたたむ。
+- 記事で手順を扱わないオプション一覧やセットアップは、転載せず公式ドキュメントへ誘導する。
 
-## Define terms before you lean on them
+## 使う前に用語を定義する
 
-- Pin a broad word to this piece at first use, then keep that one word: 「クラウド（ここでいうクラウドは Google Cloud, AWS, Azure など）」「クラウドインフラ（以下、インフラ）」「Web API（以下、API）」. Don't drift between クラウド and インフラ.
-- Gloss a term the target reader may not know with its role in parentheses: 「Cloud Run（アプリケーションサーバー）」「Cloud SQL（データベースサーバー）」.
-- Replace tool-internal jargon with words the reader already uses. 「出力」「出力名」「変更漏れ」「生成リーダー」 mean nothing to someone new to the tool; say what the thing is or does. Avoid words that call up something else, such as 資格情報 for credentials (read as certification); write 認証情報.
-- Name things so they have one reading. 「Dart API」 can mean a web API written in Dart or a Dart library's public interface.
-- Explain a tool's core concept, class, or command before the code or steps use it. Don't mention a mechanism, such as code generation, before the piece has introduced it.
-- Make an unfamiliar term with official docs a text link at first use.
+- 意味の広い語は、初出でこの記事での定義を固定し、以降は同じ語だけを使い続ける。「クラウド（ここでいうクラウドは Google Cloud, AWS, Azure など）」「クラウドインフラ（以下、インフラ）」「Web API（以下、API）」。「クラウド」と「インフラ」を混在させない。
+- 想定読者になじみのない語には、括弧で役割を添える。「Cloud Run（アプリケーションサーバー）」「Cloud SQL（データベースサーバー）」。
+- ツール内部の用語を、読者が普段使っている言葉に置き換える。「出力」「出力名」「変更漏れ」「生成リーダー」はツールを初めて触る読者には伝わらないため、実体や役割を書く。別の意味を連想させる語も避ける。たとえば credentials を「資格情報」と書くと資格認定を連想させるため、「認証情報」と書く。
+- 解釈が一通りに定まる名前にする。「Dart API」は、Dart で書いた Web API にも、Dart ライブラリの公開インターフェースにも読める。
+- ツールの核となる概念・クラス・コマンドは、コードや手順で使う前に説明する。コード生成などの仕組みを、記事内で紹介する前に言及しない。
+- 公式ドキュメントがあるなじみの薄い用語は、初出をテキストリンクにする。
+- 改称されたサービス・製品は、初出で旧称を括弧書きで添え（例：「Agent Runtime（旧 Vertex AI Agent Engine）」）、2 回目以降は新名称だけを使う。
 
-## Make every claim hold
+## 主張の前提と整合性を保つ
 
-- Say in which situation a statement is true. 「インフラ側の責務は API の接続先を出力として定義すること」 leaves too much room; tie it to the setup the piece describes.
-- Don't present a general property as specific to this case, such as a problem every untyped string has.
-- Don't write a claim the piece's own steps contradict, such as 「クラウドにリソースを作らずに試す」 in a walkthrough that deploys.
-- Build a factual passage as fact, then consequence, then what you did about it: 「そもそも Dart を公式にサポートしていません。さらに、サポートと保守も終了しました。こうした状況をきっかけに…」.
-- Use the real values from the run in examples, such as the actual project ID, not placeholders the reader must reconcile.
+- その記述がどの状況で成り立つかを明示する。「インフラ側の責務は API の接続先を出力として定義すること」だけでは前提が広すぎる。記事で扱う構成に結びつけて書く。
+- 一般的な性質を、この事例だけの問題として書かない（型のない文字列全般に当てはまる問題など）。
+- 記事内の手順と矛盾する主張を書かない（実際にデプロイする手順の中で「クラウドにリソースを作らずに試す」と書くなど）。
+- 事実を述べる段落は「事実 → 帰結 → それに対する自分の対応」の順で組み立てる。「そもそも Dart を公式にサポートしていません。さらに、サポートと保守も終了しました。こうした状況をきっかけに…」。
+- 例には実際に実行した際の値を使う（実際のプロジェクト ID など）。読者が読み替える必要のあるプレースホルダーは使わない。
 
-## Structure and flow
+## 構成と流れ
 
-- Open each chapter with one or two sentences before its bullets or code. Introduce an image or GIF before showing it.
-- Introduce each step in one or two sentences, then go straight to the command or code.
-- Keep one order everywhere: a directory tree, the bullets about it, and the walkthrough list items in the same order.
-- Read the table of contents on its own. Start with 「はじめに」, put the general section before the specific one (「TerraDart とは」 before 「今回 TerraDart で定義するインフラ」), and keep headings short (「作業環境」).
-- Use a callout box only for a note that must stand out, never in place of a heading.
-- Show short excerpts of real output for the key commands, such as the plan's resource list and the `Apply complete!` line.
+- 各章は、箇条書きやコードの前に 1〜2 文で始める。画像や GIF は、表示する前に本文で案内してから載せる。
+- 各手順は 1〜2 文で導入し、すぐコマンドやコードへ進む。
+- 順序を全体で揃える。ディレクトリツリー、その解説の箇条書き、手順リストを同じ並びにする。
+- 対比関係にある要素や、複数の構成要素・層の列挙は、地の文でつなげず適材適所で入れ子箇条書きにし、対比する親項目どうしの階層深さを揃える。ただし乱用せず、地の文の方が読みやすい箇所はそのまま書く。
+- 目次だけを読んでも流れが追える構成にする。「はじめに」から始め、一般的な節を具体的な節の前に置き（「TerraDart とは」のあとに「今回 TerraDart で定義するインフラ」）、見出しは短くする（「作業環境」）。
+- コールアウトは目立たせる必要がある注記だけに使い、見出しの代わりにしない。
+- 主要コマンドには、実際の出力を短く抜粋して載せる（plan のリソース一覧や `Apply complete!` の行など）。
 
-## Put supplements in lists
+## 補足はリストにする
 
-Write the environment, a diagram legend, a list of generated files, the key points of code or commands, and caveats as short bullets that end in nouns (体言止め), not as long です・ます paragraphs.
+検証環境、図の凡例、生成ファイル一覧、コードやコマンドの要点、注意点は、です・ますの長い段落ではなく、体言止めの短い箇条書きにする。
 
 | Before | After |
 |---|---|
 | 検証には Flutter 3.50.0（同梱の Dart 3.14.0）、TerraDart CLI 0.38.1、Docker、`gcloud` CLI を使いました。 | `- **Flutter / Dart**: Flutter 3.50.0（同梱の Dart 3.14.0）`<br>`- **TerraDart CLI**: 0.38.1`<br>`- **その他ツール**: Docker、gcloud CLI` |
 
-## Refer to other sections in plain text
+## 別の節への参照は平文で書く
 
-Write 「第 7 章の手順でクリーンアップ」, 「初期化手順」, or 「『はじめに』の構成図」. Don't use the § sign or an in-page anchor link; a link that jumps down the page loses the reader.
+「第 7 章の手順でクリーンアップ」「初期化手順」「『はじめに』の構成図」のように書く。§ 記号やページ内アンカーリンクは使わない。ページ内を移動するリンクは、読者が現在地を見失う原因になる。
 
-## Links and embeds
+## リンクと埋め込み
 
-- Link the official docs and repositories the reader needs at the point where they need them.
-- Embed a post or slide deck where the medium supports it instead of a plain link.
-- Don't link the same page twice. End with at most one link, usually to the main repository, rather than a list of docs.
+- 公式ドキュメントやリポジトリは、読者が必要とする箇所でリンクする。
+- 媒体が対応していれば、記事やスライドは通常のリンクではなく埋め込みで表示する。
+- 同じページに 2 度リンクしない。末尾のリンクは多くても 1 つ（通常はメインリポジトリ）にとどめ、ドキュメント一覧は並べない。
 
-## Images
+## 画像
 
-- Use only real screenshots and real screen or terminal recordings. Never use AI-generated or synthesized images or GIFs, including mock terminal logs. If a capture doesn't exist yet, record it or leave a placeholder and tell the user.
-- Crop a capture to the app or terminal the reader cares about. Leave out the test desktop, extra windows, and log panes.
-- Record commands exactly as the piece tells the reader to run them. Don't add a flag only for the recording.
-- Diagrams drawn in a tool such as draw.io are fine; for Google Cloud diagrams use [`readable-gcp-architecture-diagram`](../readable-gcp-architecture-diagram/SKILL.md). Label with words only what a logo doesn't already say.
+- 実際のスクリーンショットと、実際の画面・ターミナル録画だけを使う。AI 生成や合成の画像・GIF、モックのターミナルログは使わない。まだ撮っていない場合は撮るか、プレースホルダーを置いてユーザーに伝える。
+- キャプチャは、読者が見るアプリやターミナルの部分だけを切り抜く。テスト用デスクトップ、余分なウィンドウ、ログペインは外す。
+- 録画するコマンドは、記事で読者に案内するコマンドそのままにする。録画のためだけのフラグは付けない。
+- draw.io などで描いた図は問題ない。Google Cloud の構成図は [`readable-gcp-architecture-diagram`](../readable-gcp-architecture-diagram/SKILL.md) に従う。ロゴ自体が示している内容は、重複して文字ラベルを付けない。
 
-## Japanese notation
+## 日本語表記
 
-- Put a half-width space between Japanese and alphanumerics or code: 「Flutter アプリ」「第 7 章」「5 つ」「`dev` にデプロイ」.
-- Write the long vowel in katakana terms: サーバー, ユーザー, not サーバ.
-- In a long title, put a comma (読点) at the main phrase break: 「TerraDart で実現する、Flutter アプリ × IaC の型安全な連携」.
+- 日本語と半角英数字・コードのあいだ、数字と単位のあいだに半角スペースを入れる（「Flutter アプリ」「第 7 章」「5 つ」「`dev` にデプロイ」）。全角括弧「（」「）」「「」「」」の前後にはスペースを入れない。
+- 下に箇条書きや子項目が続く導入文・親項目の末尾には全角コロン「：」を付ける（例：「次の 2 種類があります：」「内向き通信（Client-to-Agent）：」「対象：」）。
+- カタカナ語の末尾は長音を省略しない（「サーバー」「ユーザー」とし、「サーバ」は使わない）。
+- 長いタイトルでは、主な切れ目に読点を入れる（「TerraDart で実現する、Flutter アプリ × IaC の型安全な連携」）。
 
-## Before calling it done
+## 完了前の確認
 
-Render the piece in the medium's preview. Open every collapsed block, card, embed, and image, and confirm each one shows.
+媒体のプレビューで記事を表示する。折りたたみ、カード、埋め込み、画像をすべて開き、正しく表示されることを確認する。
