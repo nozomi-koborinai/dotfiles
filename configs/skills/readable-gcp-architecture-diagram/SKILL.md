@@ -34,6 +34,9 @@ Produce a **clear draw.io + PNG** Google Cloud architecture figure that reads le
 6. **Legend** in a corner for solid vs dashed (and any "draft / TBD" marker).
 7. **Title** states the story in one line; keep labels short.
 8. **Layered stacks:** for multi-layer architectures with a required deterministic base, overlay layers, and an evaluation order, show priority with a pyramid (or ranked tiers) instead of equal-thickness parallel bands.
+9. **Group boundaries & headers (in-diagram layout):** enclose each semantic group in a bordered frame (e.g. dashed box) and state what the group is—plus any reading or evaluation order not determined by shape alone—once in the frame's top header.
+10. **Avoid redundant labels (in-diagram labels):** in drawn labels, do not repeat meaning already shown by visual variables like width, vertical position, or color (e.g. omit "base" or "foundation"); write only the functional role visuals alone cannot convey.
+11. **Parallel labels & visual hierarchy (in-diagram labels & layout):** use the same grammatical form for peer-level drawn labels without adding metaphors or state qualifiers to one item, and keep card typography (font size and weight for heading, product name, and role) and padding uniform across all layers.
 
 ## Icons
 1. Source assets from [Google Cloud icons](https://cloud.google.com/icons) (download SVG/PNG Google publishes).
@@ -63,4 +66,7 @@ Produce a **clear draw.io + PNG** Google Cloud architecture figure that reads le
 - [ ] Icons are from cloud.google.com/icons; newest official asset preferred, legacy only when current set lacks distinct product icons
 - [ ] Nested network ranges use containment boxes when showing hierarchy
 - [ ] Layered stacks with a required base, overlays, and evaluation order show priority as a pyramid (or ranked tiers), not equal-thickness parallel bands
+- [ ] Semantic groups in the diagram use bordered frames with one top header stating what the group is and any reading/evaluation order not determined by shape alone
+- [ ] In-diagram labels omit meaning already shown by visual variables (width, vertical position, color; e.g. "base") and state only functional roles
+- [ ] Peer-level in-diagram labels share one grammatical form (no stray metaphors or state qualifiers), with uniform card typography (heading, product name, role) and padding across layers
 - [ ] PNG exported and visually QA'd; sources self-contained in `.drawio`
