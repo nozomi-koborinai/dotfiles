@@ -33,6 +33,7 @@ Produce a **clear draw.io + PNG** Google Cloud architecture figure that reads le
      - Apply the same placement consistently across all similar edges in a multi-option figure.
 6. **Legend** in a corner for solid vs dashed (and any "draft / TBD" marker).
 7. **Title** states the story in one line; keep labels short.
+8. **Layered stacks:** when a figure shows a required deterministic base plus overlay layers and evaluation order, visualize priority as a pyramid (or similar ranked shape)—not equal-thickness parallel bands that imply peer weight.
 
 ## Icons
 1. Source assets from [Google Cloud icons](https://cloud.google.com/icons) (download SVG/PNG Google publishes).
@@ -61,4 +62,5 @@ Produce a **clear draw.io + PNG** Google Cloud architecture figure that reads le
 - [ ] Solid vs dashed matches the legend
 - [ ] Icons are from cloud.google.com/icons; newest official asset preferred, legacy only when current set lacks distinct product icons
 - [ ] Nested network ranges use containment boxes when showing hierarchy
+- [ ] Multi-layer stacks with a required base and overlays use pyramid (or ranked) priority, not equal peer bands
 - [ ] PNG exported and visually QA'd; sources self-contained in `.drawio`
